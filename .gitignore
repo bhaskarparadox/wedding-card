@@ -4,5 +4,9 @@ out
 .env*
 .DS_Store
 *.log
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo
+# Local hook state
+.impeccable/
 # Playwright capture output — regenerated locally with scripts/capture-frames*.mjs
 ../analysis/
