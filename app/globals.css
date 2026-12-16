@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* NOTE: _wedding.css is imported directly from layout.tsx (not via
+   @import here). In Next.js dev mode an @import inside a CSS file
+   becomes a separate async stylesheet request — during the gap the
+   envelope's fixed-position overlay is un-styled and the hero flashes
+   through. Importing from the layout bundles it into the same CSS
+   chunk and eliminates the FOUC. */

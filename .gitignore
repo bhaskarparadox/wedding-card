@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+.env*
+.DS_Store
+*.log
+# Playwright capture output — regenerated locally with scripts/capture-frames*.mjs
+../analysis/
