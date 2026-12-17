@@ -381,12 +381,10 @@ export function startMotion(opts: MotionOptions): () => void {
           else run();
         },
       });
-      tl.to([".env-top", ".env-to", ".env-hint", ".env-prop"], {
-        opacity: 0,
-        y: 12,
-        duration: 0.4 * T,
-      })
-        .to(envBtn, { y: 0, rotation: 0, duration: 0.3 }, "<")
+      // Text fade now anchored to the seal-shrink moment (not at t=0), so
+      // "সাধন ও প্রিয়াঙ্কা" + the eyebrow/hint disappear visually AS the
+      // envelope breaks — not seconds before it does anything.
+      tl.to(envBtn, { y: 0, rotation: 0, duration: 0.3 })
         .to(".env-seal", { scale: 1.2, duration: 0.18 })
         .to(".env-seal", {
           scale: 0,
@@ -395,6 +393,11 @@ export function startMotion(opts: MotionOptions): () => void {
           duration: 0.45 * T,
           ease: "back.in(2)",
         })
+        .to(
+          [".env-top", ".env-to", ".env-hint", ".env-prop"],
+          { opacity: 0, y: 12, duration: 0.5 * T, ease: "power2.in" },
+          "<"
+        )
         .to(".env-paan", { y: -36, scale: 1.2, rotation: 8, opacity: 0, duration: 0.5 * T }, "<")
         .to(".env-flap", { rotateX: 180, duration: 0.9 * T }, "-=0.1")
         .set(".env-flap", { zIndex: 1 }, "-=0.45")
