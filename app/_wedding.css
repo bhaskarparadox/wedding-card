@@ -413,6 +413,12 @@ footer { position: relative; z-index: 3; padding: 70px 20px max(30px, env(safe-a
   .title-wrap::after { animation-duration: 9s; }
 }
 
+/* Lightbox-tagged images show a zoom-in cursor on hover-capable devices,
+   so desktop users discover they're clickable. Touch devices ignore this. */
+@media (hover: hover) {
+  img[data-lightbox] { cursor: zoom-in; }
+}
+
 /* WhatsApp share floater — sits to the LEFT of the music button so the
    two don't compete for the same corner. Colors: WhatsApp green outside,
    soft maroon border echoing the invitation palette. */

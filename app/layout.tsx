@@ -6,9 +6,21 @@ import "./_wedding.css";
 export const metadata: Metadata = {
   title: `${config.coupleNames.groom} ও ${config.coupleNames.bride}র বিয়ের চিঠি`,
   description: `${config.coupleNamesScript} · ${config.dateDisplay.day} ${config.dateDisplay.monthYear} · ${config.venue.name}`,
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
+    type: "website",
     title: `আমাদের বিয়ের চিঠি · ${config.coupleNamesScript}`,
     description: "সপরিবারে সাদর আমন্ত্রণ। খামটি খুলে দেখুন।",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: `${config.coupleNamesScript}র বিয়ে` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${config.coupleNamesScript}র বিয়ের চিঠি`,
+    description: `${config.dateDisplay.day} ${config.dateDisplay.monthYear} · ${config.venue.name}`,
+    images: ["/og.png"],
   },
 };
 

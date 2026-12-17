@@ -1,6 +1,7 @@
 import config from "@/config/wedding.config";
 import MotionProvider from "@/components/MotionProvider";
 import ShareButton from "@/components/ShareButton";
+import Lightbox from "@/components/Lightbox";
 
 // Theme overrides from config.theme are applied as inline CSS custom properties
 // on <body>, so partial overrides won't break the baseline palette.
@@ -110,6 +111,10 @@ export default function Page() {
 
       {config.share.enabled && <ShareButton message={config.share.message} />}
 
+      {/* Lightbox binds a global document-click listener for any img that
+          carries data-lightbox. Portrait images below opt in. */}
+      <Lightbox />
+
       {/* 1 · Envelope */}
       <div
         className="env-screen"
@@ -203,7 +208,7 @@ export default function Page() {
               <article className="fam-card groom">
                 <div className="portrait">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={config.groom.portrait} alt={config.groom.portraitAlt} />
+                  <img src={config.groom.portrait} alt={config.groom.portraitAlt} data-lightbox="groom" />
                   <span className="shutter l" aria-hidden />
                   <span className="shutter r" aria-hidden />
                 </div>
@@ -225,7 +230,7 @@ export default function Page() {
               <article className="fam-card bride">
                 <div className="portrait">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={config.bride.portrait} alt={config.bride.portraitAlt} />
+                  <img src={config.bride.portrait} alt={config.bride.portraitAlt} data-lightbox="bride" />
                   <span className="shutter l" aria-hidden />
                   <span className="shutter r" aria-hidden />
                 </div>
@@ -548,7 +553,7 @@ export default function Page() {
             <div className="arch-wrap">
               <div className="arch">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={config.closing.archPhoto} alt={config.closing.archPhotoAlt} />
+                <img src={config.closing.archPhoto} alt={config.closing.archPhotoAlt} data-lightbox="couple" />
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="close-prop l" src="/assets/kalash.webp" alt="" />
