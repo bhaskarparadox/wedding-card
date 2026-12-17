@@ -310,15 +310,32 @@ section { position: relative; }
 .deco-r { right: -10px; top: 50px; width: clamp(80px, 13vw, 160px); }
 @media (max-width: 899px) { .wc { opacity: .55; } }
 
-/* ---------- Schedule ---------- */
-.sched-pin { height: 100svh; min-height: 600px; display: flex; flex-direction: column; justify-content: center; gap: 26px; overflow: hidden; padding: 56px 0 34px; }
-.sched-viewport { width: 100%; }
+/* ---------- Schedule (native horizontal scroll) ---------- */
+.sched-pin { padding: 86px 0 48px; display: flex; flex-direction: column; gap: 26px; }
+.sched-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+  padding-bottom: 18px;
+  /* soft edge fade hints that there's more to the right */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 56px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 56px), transparent 100%);
+}
+.sched-viewport::-webkit-scrollbar { height: 6px; }
+.sched-viewport::-webkit-scrollbar-track { background: rgba(243,213,143,.12); border-radius: 3px; }
+.sched-viewport::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+.sched-viewport::-webkit-scrollbar-thumb:hover { background: var(--gold-lt); }
 .track { position: relative; display: flex; align-items: center; gap: clamp(22px, 4vw, 46px); width: max-content; padding: 0 max(24px, 9vw); }
 .thread { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, rgba(243,213,143,.4) 0 8px, transparent 8px 14px); }
 .thread i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--holud), var(--gold-lt)); transform: scaleX(0); transform-origin: 0 50%; }
 .schedule .sec-title { font-family: var(--baloo); font-weight: 700; font-size: clamp(30px, 6vw, 48px); }
 .ev-card {
   position: relative; flex: none; width: clamp(214px, 62vw, 262px); height: clamp(330px, 54svh, 390px);
+  scroll-snap-align: center;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 50px 20px 26px; text-align: center;
   background: var(--ivory); color: var(--ink);
   border-radius: 150px 150px 14px 14px;

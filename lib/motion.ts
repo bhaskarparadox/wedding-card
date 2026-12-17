@@ -347,23 +347,11 @@ export function startMotion(opts: MotionOptions): () => void {
   gsap.from(".env-prop.l", { xPercent: -140, duration: 1.1 * T, ease: "power3.out", delay: 0.3 });
   gsap.from(".env-prop.r", { xPercent: 140, duration: 1.1 * T, ease: "power3.out", delay: 0.3 });
 
-  // Tap-anywhere-on-backdrop opens the envelope too — expands the hit
-  // target from the small envelope illustration to the whole screen,
-  // which matters on mobile where thumbs overshoot.
-  if (envScreen && envBtn) {
-    envScreen.addEventListener("click", (e) => {
-      if (opened) return;
-      // The envBtn has its own click listener; avoid double-fire when
-      // the tap already hit the button directly.
-      if ((e.target as Element).closest?.("#openEnv")) return;
-      envBtn.click();
-    });
-    envScreen.style.cursor = "pointer";
-  }
-
-  if (envBtn) {
-    envBtn.addEventListener("click", () => {
-      if (opened) return;
+  // Extracted so BOTH the button tap AND the backdrop tap can call the
+  // same open logic directly, with no synthetic-event dispatch (which
+  // Chrome occasionally drops when wedged between GSAP tweens).
+  const openEnvelope = () => {
+      if (opened || !envBtn) return;
       opened = true;
       setupGain();
       playMusic();
@@ -440,7 +428,15 @@ export function startMotion(opts: MotionOptions): () => void {
         .to(".env-letter-in", { opacity: 0, duration: 0.35 }, "<0.15")
         .to(".env-bg", { opacity: 0, duration: 0.5 }, "<0.4")
         .to(letter!, { opacity: 0, duration: 0.5 });
-    });
+  };
+
+  // Wire BOTH surfaces to the same openEnvelope() — the button itself,
+  // and the whole backdrop (tap-anywhere). `opened` guard inside the
+  // function makes double-fire a no-op.
+  envBtn?.addEventListener("click", openEnvelope);
+  if (envScreen) {
+    envScreen.addEventListener("click", () => openEnvelope());
+    envScreen.style.cursor = "pointer";
   }
 
   // -- hero -----------------------------------------------------------
@@ -957,66 +953,26 @@ export function startMotion(opts: MotionOptions): () => void {
     scrollTrigger: { trigger: ".letter", start: "top bottom", end: "bottom top", scrub: true },
   });
 
-  // -- schedule -------------------------------------------------------
-  const track = $(".track") as HTMLElement | null;
-  const viewport = $(".sched-viewport") as HTMLElement | null;
-  const dist = () => (track && viewport ? Math.max(0, track.scrollWidth - viewport.clientWidth) : 0);
-  const pinLen = () => "+=" + Math.round(dist() * 1.35);
-  const hs =
-    track &&
-    gsap.to(track, {
-      x: () => -dist(),
-      ease: "none",
-      scrollTrigger: {
-        trigger: "#schedule",
-        start: "top top",
-        end: pinLen,
-        pin: true,
-        scrub: 1,
-        invalidateOnRefresh: true,
-        anticipatePin: 1,
-      },
-    });
+  // -- schedule (native horizontal scroll) ----------------------------
+  // Was a pin + vertical-scrub that panned the track. Replaced with
+  // native overflow-x: auto + scroll-snap so the guest swipes/scrolls
+  // horizontally inside the section. The reveals below fire once when
+  // the section enters the vertical viewport.
+  gsap.set(".ev-card", { opacity: 0, y: 40 * K, scale: 0.9 });
+  gsap.to(".ev-card", {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    stagger: 0.1,
+    duration: 0.8 * T,
+    ease: "power3.out",
+    scrollTrigger: { trigger: "#schedule", start: "top 75%", toggleActions: "play none none none" },
+  });
   gsap.to(".thread i", {
     scaleX: 1,
-    ease: "none",
-    scrollTrigger: {
-      trigger: "#schedule",
-      start: "top top",
-      end: pinLen,
-      scrub: 1,
-      invalidateOnRefresh: true,
-    },
-  });
-  $$(".ev-card").forEach((card, i) => {
-    gsap.from(card, {
-      y: (i % 2 ? -50 : 50) * K,
-      rotation: (i % 2 ? -5 : 5) * K,
-      scale: 0.88,
-      opacity: 0.35,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: card,
-        containerAnimation: hs!,
-        start: "left 96%",
-        end: "left 55%",
-        scrub: true,
-      },
-    });
-    const icon = $(".ev-icon > *", card);
-    if (icon)
-      gsap.from(icon, {
-        scale: 0.5,
-        rotation: -20 * K,
-        ease: "back.out(2)",
-        scrollTrigger: {
-          trigger: card,
-          containerAnimation: hs!,
-          start: "left 85%",
-          end: "left 50%",
-          scrub: true,
-        },
-      });
+    duration: 1.5 * T,
+    ease: "power2.out",
+    scrollTrigger: { trigger: "#schedule", start: "top 65%", toggleActions: "play none none none" },
   });
 
   // -- venue ----------------------------------------------------------

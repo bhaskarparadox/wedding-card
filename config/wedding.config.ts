@@ -255,7 +255,7 @@ export const config: WeddingConfig = {
     name: "প্রিয়াঙ্কা সন্ন্যাসী",
     father: "স্বর্গীয় রতন সন্ন্যাসী",
     mother: "শ্রীমতী ওমুক সন্ন্যাসী",
-    address: "গঙ্গারামপুর, দক্ষিণ দিনাজপুর, পশ্চিমবঙ্গ",
+    address: "গঙ্গারামপুর, দক্ষিণ দিনাজপুর",
     portrait: "/assets/bride.webp",
     portraitAlt: "কনের সাজে প্রিয়াঙ্কা",
   },
@@ -281,7 +281,7 @@ export const config: WeddingConfig = {
 
   venue: {
     name: "পাত্রের বাড়ি",
-    address: ["শুকদেবপুর, দক্ষিণ দিনাজপুর,", "পশ্চিমবঙ্গ – ৭৩৩১২৪"],
+    address: ["শুকদেবপুর, দক্ষিণ দিনাজপুর", "– ৭৩৩১২৪"],
     phone: "+919563666974",
     phoneDisplay: "95636 66974",
     mapsDestination: "Sukhdebpur, Dakshin Dinajpur, West Bengal 733124",
@@ -296,7 +296,7 @@ export const config: WeddingConfig = {
   music:  { enabled: true, src: "/assets/music.m4a", volume: 0.55 },
   rsvp:   { enabled: true, submitUrl: "#PLEASE-SET-YOUR-GOOGLE-FORM-OR-FORMSPREE-URL" },
   share: {
-    enabled: true,
+    enabled: false,
     message: "সাধন ও প্রিয়াঙ্কার বিয়ের নিমন্ত্রণ — ২৯ জানুয়ারি ২০২৭, শুকদেবপুর, দক্ষিণ দিনাজপুর।",
   },
   calendar: {
