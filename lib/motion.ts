@@ -443,16 +443,67 @@ export function startMotion(opts: MotionOptions): () => void {
   }
 
   // -- hero -----------------------------------------------------------
-  const toran = $(".toran") as HTMLElement | null;
-  if (toran) buildToran(toran);
+  // Build EVERY .toran element (hero + envelope screen) so both show
+  // a live marigold garland.
+  const torans = $$(".toran") as HTMLElement[];
+  torans.forEach((t) => buildToran(t));
+  const toran = torans[0] ?? null; // keep the "primary" alias for parallax refs
   let toranTimer: any;
   const onResize = () => {
     clearTimeout(toranTimer);
-    toranTimer = setTimeout(() => toran && buildToran(toran), 250);
+    toranTimer = setTimeout(() => torans.forEach((t) => buildToran(t)), 250);
   };
   addEventListener("resize", onResize);
   cleanups.push(() => removeEventListener("resize", onResize));
   $$("canvas.petals").forEach((c) => new Petals(c as HTMLCanvasElement));
+
+  // ─ Butterfly flight paths ──────────────────────────────────────────
+  // Each .butterfly-wrap meanders along a non-linear path with GSAP;
+  // the inner <img> is flipped (scaleX ±1) whenever the x-direction
+  // reverses so the butterfly's body always faces forward (butterflies
+  // don't fly backward — they bank and turn). Wing-flap is baked into
+  // the WebP; vertical bob is a CSS keyframe on the img.
+  $$(".butterfly-wrap").forEach((bf, i) => {
+    const img = bf.querySelector("img") as HTMLImageElement | null;
+    const amp = K;
+    const rng = (min: number, max: number) => min + Math.random() * (max - min);
+    const sideX = i === 0 ? 1 : i === 1 ? -1 : 1;
+    const sideY = i === 1 ? 1 : -1;
+
+    // Flip the inner img to face the direction of travel. Called
+    // just before each tween starts so the facing update is baked in
+    // before the motion begins.
+    const face = (targetX: number) => {
+      if (!img) return;
+      const curX = Number(gsap.getProperty(bf, "x")) || 0;
+      // When the WebP's native butterfly faces LEFT, we want scaleX: 1
+      // when moving left, scaleX: -1 when moving right. (Adjust the
+      // sign here if the artwork's default facing is reversed.)
+      const facingRight = targetX > curX;
+      gsap.to(img, { scaleX: facingRight ? -1 : 1, duration: 0.25, ease: "sine.inOut" });
+    };
+
+    const fly = () => {
+      const tl = gsap.timeline({ onComplete: fly });
+      const w1 = { x: rng(80, 160) * amp * sideX,  y: rng(30, 70) * amp * sideY,   rot: rng(-12, -6) * amp,  d: rng(2.2, 3.0) };
+      const w2 = { x: rng(140, 220) * amp * sideX, y: rng(-40, 20) * amp * sideY,  rot: rng(4, 10) * amp,    d: rng(1.6, 2.4) };
+      const w3 = { x: rng(60, 140) * amp * sideX,  y: rng(60, 120) * amp * sideY,  rot: rng(14, 22) * amp,   d: rng(2.6, 3.4) };
+      const w4 = { x: rng(-20, 40) * amp * sideX,  y: rng(30, 70) * amp * sideY,   rot: rng(-8, 0) * amp,    d: rng(2.0, 2.8) };
+      const w5 = { x: 0, y: 0, rot: 0, d: rng(2.2, 3.0) };
+
+      tl.call(() => face(w1.x))
+        .to(bf, { x: w1.x, y: w1.y, rotation: w1.rot, duration: w1.d, ease: "sine.inOut" })
+        .call(() => face(w2.x))
+        .to(bf, { x: w2.x, y: w2.y, rotation: w2.rot, duration: w2.d, ease: "sine.inOut" })
+        .call(() => face(w3.x))
+        .to(bf, { x: w3.x, y: w3.y, rotation: w3.rot, duration: w3.d, ease: "sine.inOut" })
+        .call(() => face(w4.x))
+        .to(bf, { x: w4.x, y: w4.y, rotation: w4.rot, duration: w4.d, ease: "sine.inOut" })
+        .call(() => face(w5.x))
+        .to(bf, { x: w5.x, y: w5.y, rotation: w5.rot, duration: w5.d, ease: "sine.inOut" });
+    };
+    gsap.delayedCall(i * 0.8, fly);
+  });
 
   // Pre-apply every heroIntro "from" state NOW, before the envelope opens.
   // Without this, there's a visible flash when the envelope removes: the
@@ -866,8 +917,15 @@ export function startMotion(opts: MotionOptions): () => void {
   const units = $$("#countdown [data-u]");
   const countdownEl = $("#countdown") as HTMLElement | null;
   const postWeddingEl = $("#postWedding") as HTMLElement | null;
+  const envDaysEl = $("#envCountdownDays") as HTMLElement | null;
   function tick() {
     const remaining = WEDDING - Date.now();
+    // Update envelope-screen days-remaining teaser (if present)
+    if (envDaysEl) {
+      const daysRem = Math.max(0, Math.floor(remaining / 86400_000));
+      const t = bn(String(daysRem));
+      if (envDaysEl.textContent !== t) envDaysEl.textContent = t;
+    }
     // After the wedding passes, swap the countdown cells for the thank-you
     // line so guests who revisit the page later don't see a stuck 00:00:00.
     if (remaining <= 0 && postWeddingEl && countdownEl) {

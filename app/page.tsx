@@ -124,6 +124,11 @@ export default function Page() {
         aria-label={`${config.coupleNamesScript}র বিয়ের নিমন্ত্রণ খাম`}
       >
         <div className="env-bg" aria-hidden />
+        {/* Marigold toran above the envelope — ties this screen visually
+            to the hero that unfolds after the tap. */}
+        <div className="toran env-toran" aria-hidden><div className="strands" /><div className="leaves" /></div>
+        {/* Gentle petal drift around the envelope */}
+        <canvas className="petals env-petals" data-count={18} aria-hidden />
         <p className="env-top">{config.labels.envTop}</p>
         <button className="env" id="openEnv" type="button" aria-label={config.labels.openEnvAria}>
           <span className="env-back" />
@@ -161,6 +166,10 @@ export default function Page() {
           <i />
           {config.labels.envHint}
         </p>
+        {/* Live countdown teaser — motion.ts tick() writes the days count */}
+        <p className="env-countdown" aria-live="polite">
+          আর <b id="envCountdownDays">০</b> দিন বাকি
+        </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="env-prop l" src="/assets/kalash.webp" alt="" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -172,6 +181,26 @@ export default function Page() {
         <section className="hero paper" id="top">
           <div className="toran" aria-hidden><div className="strands" /><div className="leaves" /></div>
           <canvas className="petals" data-count={config.motion.petalsHero} aria-hidden />
+          {/* Decorative butterflies — wing-flap is baked into the WebP;
+              GSAP drives the flight path (erratic meander + bank + bob). */}
+          <div className="butterfly-wrap b1" aria-hidden>
+            <span className="butterfly-bob">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/butterfly-1.webp" alt="" />
+            </span>
+          </div>
+          <div className="butterfly-wrap b2" aria-hidden>
+            <span className="butterfly-bob">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/butterfly-2.webp" alt="" />
+            </span>
+          </div>
+          <div className="butterfly-wrap b3" aria-hidden>
+            <span className="butterfly-bob">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/butterfly-3.webp" alt="" />
+            </span>
+          </div>
           <div className="frame" aria-hidden>
             <svg className="corner tl"><use href="#kalka" /></svg>
             <svg className="corner tr"><use href="#kalka" /></svg>
@@ -464,6 +493,14 @@ export default function Page() {
                   <p className="venue-sub">{config.venue.subtitle}</p>
                 )}
                 <h3 className="venue-name">{config.venue.name}</h3>
+                {/* Reception date + time pulled from config.reception —
+                    Gregorian only (Bengali-calendar version lives in the
+                    date scratch card + reception section). */}
+                {config.reception.enabled && (
+                  <p className="venue-date">
+                    <b>{config.reception.date}</b>
+                  </p>
+                )}
                 <p className="venue-addr">
                   {config.venue.address.map((line, i) => (
                     <span key={i}>
@@ -471,10 +508,6 @@ export default function Page() {
                       {i < config.venue.address.length - 1 && <br />}
                     </span>
                   ))}
-                </p>
-                <p className="venue-call">
-                  {config.labels.contactLabel}{" "}
-                  <span className="phone">{config.venue.phoneDisplay}</span>
                 </p>
                 <div className="venue-actions">
                   <a className="btn solid" href={mapsHref} target="_blank" rel="noopener">

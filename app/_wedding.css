@@ -160,11 +160,36 @@ section { position: relative; }
   color: var(--gold-lt); font-size: clamp(18px, 5vw, 26px); line-height: 1;
 }
 .env-seal::before { content: ""; position: absolute; inset: 11%; border-radius: 50%; border: 1.5px dashed rgba(243,213,143,.65); }
+/* Pulsing gold halo behind the seal — draws the eye to the tap target */
+.env-seal::after {
+  content: ""; position: absolute; inset: -45%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(243,213,143,.42), transparent 62%);
+  z-index: -1; pointer-events: none;
+  animation: seal-halo 2.4s ease-in-out infinite;
+}
+@keyframes seal-halo {
+  0%, 100% { transform: scale(1); opacity: .42; }
+  50%      { transform: scale(1.15); opacity: .82; }
+}
 .env-seal i { font-style: normal; font-size: .5em; }
 .env-to { margin: 6px 0 0; font-size: clamp(34px, 9vw, 48px); line-height: 1.2; color: var(--gold-lt); }
 .env-to b { font-weight: 400; color: var(--holud); font-size: .6em; }
 .env-hint { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-family: var(--ui); font-size: 14px; color: rgba(251,244,230,.85); }
 .env-hint i { width: 10px; height: 10px; border-radius: 50%; background: var(--holud); box-shadow: 0 0 0 0 rgba(247,200,68,.7); animation: ping 1.8s infinite; }
+/* Live countdown teaser below the tap-hint */
+.env-countdown {
+  margin: 4px 0 0; font-family: var(--anek); font-size: 13px;
+  color: rgba(243,213,143,.7); letter-spacing: .04em;
+}
+.env-countdown b {
+  font-family: var(--baloo); font-weight: 700; font-size: 16px;
+  color: var(--holud); margin: 0 2px;
+}
+/* Petals canvas inside the envelope screen — covers it, sits behind
+   the envelope button but above the backdrop. */
+.env-petals { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+/* Marigold toran above the envelope — same visual as the hero's toran */
+.env-toran { z-index: 5; }
 @keyframes ping { 70% { box-shadow: 0 0 0 12px rgba(247,200,68,0); } 100% { box-shadow: 0 0 0 0 rgba(247,200,68,0); } }
 .env-prop { position: absolute; bottom: max(14px, env(safe-area-inset-bottom, 0px)); pointer-events: none; filter: drop-shadow(0 10px 14px rgba(0,0,0,.4)); }
 .env-prop.l { left: max(14px, 4vw); width: clamp(54px, 11vw, 110px); }
@@ -223,8 +248,11 @@ section { position: relative; }
 @keyframes shimmer { from { background-position: 130% 0; } to { background-position: -30% 0; } }
 /* Hero couple-names use MahfuzHimadri (self-hosted). Overrides .g's
    default var(--display) because this rule comes later in the sheet. */
-.hero-names { margin: 2px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .45em; font-family: "Mahfuz Himadri", var(--display); font-size: clamp(38px, 9vw, 80px); line-height: 1.2; color: var(--sindoor); letter-spacing: .01em; }
-.hero-names i { font-style: normal; font-size: .55em; color: var(--gold); }
+.hero-names { margin: 2px 0 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .45em; font-family: "Mahfuz Himadri", var(--display); font-size: clamp(38px, 9vw, 80px); line-height: 1.2; color: var(--sindoor); letter-spacing: .01em; }
+/* ও is smaller (.55em) and visually centred between the big names.
+   align-self:center on this specific element ensures consistent vertical
+   positioning regardless of parent's align-items. */
+.hero-names i { font-style: normal; font-size: .55em; color: var(--gold); align-self: center; line-height: 1; }
 .hero-sub { margin: 4px 0 0; font-family: var(--noto); font-size: clamp(13px, 2.6vw, 16px); color: var(--ink-soft); }
 /* Sanskrit couplet below the mantra — italic serif, muted sindoor */
 .hero-couplet {
@@ -251,6 +279,35 @@ section { position: relative; }
 .scroll-cue i { width: 1.5px; height: 46px; background: linear-gradient(var(--sindoor), transparent); transform-origin: 50% 0; animation: drip 2.2s ease-in-out infinite; }
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .petals { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+/* Butterflies — outer wrap is positioned + GSAP-animated along a
+   flight path; the inner <img> does the up-down micro-bob independently
+   via CSS so flight path and bobbing don't fight over `transform`. */
+.butterfly-wrap {
+  position: absolute; z-index: 5; pointer-events: none;
+  width: clamp(36px, 5vw, 60px); height: clamp(36px, 5vw, 60px);
+  will-change: transform;
+}
+/* 3-layer nesting avoids transform collisions:
+   .butterfly-wrap  → GSAP writes x, y, rotation (flight path)
+   .butterfly-bob   → CSS keyframe writes translateY (wing thrust bob)
+   .butterfly-wrap img → GSAP writes scaleX (facing direction) */
+.butterfly-bob {
+  display: block; width: 100%; height: 100%;
+  animation: bf-bob 0.45s ease-in-out infinite alternate;
+}
+.butterfly-wrap img {
+  width: 100%; height: 100%; display: block;
+  filter: drop-shadow(0 4px 6px rgba(80,20,10,.3));
+}
+@keyframes bf-bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-6px); }
+}
+/* Starting positions — each butterfly begins near a different corner,
+   GSAP takes over from there with meandering paths. */
+.butterfly-wrap.b1 { top: 18%; left: 8%; }
+.butterfly-wrap.b2 { top: 45%; right: 10%; }
+.butterfly-wrap.b3 { top: 70%; left: 20%; }
 
 /* marigold toran */
 .toran { position: absolute; top: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
@@ -580,6 +637,20 @@ section { position: relative; }
 .venue-prop { width: clamp(110px, 26vw, 170px); margin: 0 auto 4px; filter: drop-shadow(0 12px 14px rgba(80,20,10,.25)); }
 .venue-name { margin: 0; font-family: var(--baloo); font-weight: 700; font-size: clamp(28px, 6vw, 40px); line-height: 1.25; color: var(--sindoor); }
 .venue-addr { margin: 6px auto 0; font-family: var(--anek); font-size: 17px; }
+/* Date + time of the reception, shown prominently right under the venue
+   name. Two-line stack: Gregorian in maroon bold, Bengali-calendar italic. */
+.venue-date {
+  margin: 6px 0 2px; display: grid; gap: 1px; justify-items: center;
+  font-family: var(--anek);
+}
+.venue-date b {
+  font-size: clamp(14px, 2vw, 17px); font-weight: 600;
+  color: var(--maroon); letter-spacing: .01em;
+}
+.venue-date small {
+  font-size: clamp(12px, 1.6vw, 14px); font-style: italic;
+  color: var(--ink-soft);
+}
 .venue-call { margin: 6px 0 0; color: var(--ink-soft); }
 .phone { font-family: var(--ui); font-weight: 600; letter-spacing: .04em; color: var(--ink); user-select: all; }
 .venue-actions { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }

@@ -359,7 +359,7 @@ export const config: WeddingConfig = {
     date: "১ ফেব্রুয়ারি ২০২৭ · সন্ধ্যা ৭টা",
     bengaliDate: "১৮ মাঘ ১৪৩৩ বঙ্গাব্দ",
     venueName: "পাত্রের আবাসভবন",
-    venueAddress: ["শুকদেবপুর, দক্ষিণ দিনাজপুর", "– ৭৩৩১২৪"],
+    venueAddress: ["শুকদেবপুর, দক্ষিণ দিনাজপুর"],
     image: "/assets/couple-full.webp",
   },
   theme:  {},   // override any colour here, e.g. { sindoor: "#a50e18" }
