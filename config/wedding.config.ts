@@ -10,12 +10,13 @@
  */
 
 export type EventItem = {
-  n: string;           // ordinal, e.g. "১"
-  title: string;       // "আইবুড়োভাত"
-  date: string;        // "১০ ডিসেম্বর"
-  time: string;        // "বিকেল ৫টা"
-  image: string;       // "/assets/ev-bhaat.webp"
-  main?: boolean;      // highlight the wedding ceremony card
+  n: string;             // ordinal, e.g. "১"
+  title: string;         // "আইবুড়োভাত"
+  date: string;          // "১০ ডিসেম্বর"
+  bengaliDate?: string;  // Optional Bengali calendar date, e.g. "২৫ অগ্রহায়ণ"
+  time: string;          // "বিকেল ৫টা"
+  image: string;         // "/assets/ev-bhaat.webp"
+  main?: boolean;        // highlight the wedding ceremony card
   decoration?: "notes" | "twinkle";
 };
 
@@ -27,6 +28,7 @@ export type WeddingConfig = {
   titleArtwork: string;            // path to the big title PNG/WEBP (optional, defaults ship)
   mantra: string;                  // "॥ শ্রী শ্রী প্রজাপতয়ে নমঃ ॥"
   heroSubtitle: string;            // "সপরিবারে সাদর আমন্ত্রণ"
+  sanskritCouplet?: string;        // optional romantic couplet below mantra
 
   // Dates
   weddingDateISO: string;          // used by countdown — must be a Date-parseable ISO string
@@ -35,6 +37,7 @@ export type WeddingConfig = {
     monthYear: string;             // "ডিসেম্বর ২০২৬"
     weekday: string;               // "শনিবার"
     auspicious: string;            // "শুভ লগ্ন · সন্ধ্যা ৭:৩০"
+    bengaliDate?: string;          // optional: "২৫ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ"
   };
 
   // Section labels (all Bengali in the default)
@@ -48,6 +51,7 @@ export type WeddingConfig = {
 
     familiesEyebrow: string;       // "দুই পরিবারের মিলন"
     familiesTitle: string;         // "পাত্র ও পাত্রী"
+    familiesIntro?: string;        // "যাদের নিয়ে আয়োজন"
     knotLabel: string;             // "গাঁটছড়া"
     roleGroom: string;             // "পাত্র"
     roleBride: string;             // "পাত্রী"
@@ -107,6 +111,7 @@ export type WeddingConfig = {
   // Letter / about
   letter: {
     paragraphs: string[];          // each paragraph animates word-by-word
+    attribution?: string;          // optional small italic line (e.g. "— রবীন্দ্রনাথ ঠাকুর")
     photoSelfie: string;           // "/assets/couple-selfie.webp"
     photoSelfieAlt: string;
     photoSindoor: string;
@@ -116,13 +121,25 @@ export type WeddingConfig = {
   // Schedule — the 5 ceremony cards
   schedule: EventItem[];
 
-  // Venue
+  // Venue — primary (groom-side invitation → this is the reception).
   venue: {
-    name: string;
-    address: string[];             // one line per entry
-    phone: string;                 // digits only for tel:
-    phoneDisplay: string;          // what's shown
-    mapsDestination: string;       // lat,lng or "Place Name, City"
+    subtitle?: string;             // "প্রীতিভোজের স্থান"
+    name: string;                  // "পাত্রের আবাসভবন"
+    address: string[];
+    phone: string;
+    phoneDisplay: string;
+    mapsDestination: string;
+  };
+
+  // Optional second venue — the biye (wedding ceremony) held at the
+  // bride's house. When set, venue section shows two cards side by side.
+  biyeVenue?: {
+    subtitle: string;              // "বিয়ের স্থান"
+    name: string;                  // "পাত্রীর আবাসভবন"
+    address: string[];
+    phone?: string;
+    phoneDisplay?: string;
+    mapsDestination: string;
   };
 
   // Closing
@@ -165,6 +182,22 @@ export type WeddingConfig = {
     message: string;               // "আপনাদের উপস্থিতিই আমাদের এই দিনটিকে পূর্ণ করেছে।"
   };
 
+  // Standalone reception (বিবাহোত্তর প্রীতিভোজ) callout — separate from
+  // the schedule card, lets you write a longer father's-voice invitation
+  // in the classic Bengali wedding-card style.
+  reception: {
+    enabled: boolean;
+    eyebrow: string;               // "বিবাহোত্তর প্রীতিভোজে"
+    title: string;                 // "আনন্দ আয়োজন"
+    body: string;                  // formal invitation text
+    signedBy?: string;             // "ইতি, শ্রী বাবলু সরকার"
+    date: string;                  // for inline display, e.g. "১ ফেব্রুয়ারি ২০২৭ · সন্ধ্যা ৭টা"
+    bengaliDate?: string;          // "১৮ মাঘ ১৪৩৩ বঙ্গাব্দ"
+    venueName: string;             // "পাত্রের বাড়ি"
+    venueAddress: string[];        // ["শুকদেবপুর, দক্ষিণ দিনাজপুর", "– ৭৩৩১২৪"]
+    image?: string;                // optional decorative image (e.g. couple-reception.webp)
+  };
+
   // Theme accents — override any colour token here
   theme: Partial<{
     maroon: string; deep: string; sindoor: string; holud: string;
@@ -183,9 +216,12 @@ export const config: WeddingConfig = {
   locale: "bn",
   coupleNames: { groom: "সাধন", bride: "প্রিয়াঙ্কা" },
   coupleNamesScript: "সাধন ও প্রিয়াঙ্কা",
-  titleArtwork: "/assets/title.webp",
+  // Generic "শুভ পরিণয়" blessing calligraphy — shareable by any family
+  // member since it's not tied to a specific voice. Set to "" to hide.
+  titleArtwork: "/assets/shubho-parinoy.webp",
   mantra: "॥ শ্রী শ্রী প্রজাপতয়ে নমঃ ॥",
   heroSubtitle: "সপরিবারে সাদর আমন্ত্রণ",
+  sanskritCouplet: "যদিদং হৃদয়ং মম, তদিদং হৃদয়ং তব।",
 
   weddingDateISO: "2027-01-29T19:30:00+05:30",
   dateDisplay: {
@@ -193,6 +229,7 @@ export const config: WeddingConfig = {
     monthYear: "জানুয়ারি ২০২৭",
     weekday: "শুক্রবার",
     auspicious: "শুভ লগ্ন · সন্ধ্যা ৭:৩০",
+    bengaliDate: "১৫ মাঘ ১৪৩৩ বঙ্গাব্দ",
   },
 
   labels: {
@@ -205,9 +242,10 @@ export const config: WeddingConfig = {
 
     familiesEyebrow: "দুই পরিবারের মিলন",
     familiesTitle: "পাত্র ও পাত্রী",
+    familiesIntro: "যাদের নিয়ে আয়োজন",
     knotLabel: "গাঁটছড়া",
-    roleGroom: "পাত্র",
-    roleBride: "পাত্রী",
+    roleGroom: "পাত্রের পরিবার",
+    roleBride: "পাত্রীর পরিবার",
     father: "পিতা",
     mother: "মাতা",
     address: "ঠিকানা",
@@ -219,16 +257,16 @@ export const config: WeddingConfig = {
     revealBtnLink: "Press here",
     countdownUnits: ["দিন", "ঘণ্টা", "মিনিট", "সেকেন্ড"],
 
-    letterEyebrow: "সবিনয় নিবেদন",
-    letterTitle: "আমাদের মনের কথা",
-    letterRibbon: "সপরিবারে সাদর আমন্ত্রণ।",
+    letterEyebrow: "",
+    letterTitle: "শুভ পরিণয়ে",
+    letterRibbon: "— রবীন্দ্রনাথ ঠাকুর",
     polaroid1: "দুটি মন",
     polaroid2: "সিঁদুরদান",
 
     scheduleEyebrow: "অনুষ্ঠানের সময়সূচি",
-    scheduleTitle: "পাঁচটি শুভ মুহূর্ত",
+    scheduleTitle: "দুটি শুভ মুহূর্ত",
 
-    venueTitle: "বিবাহের স্থান",
+    venueTitle: "অনুষ্ঠানের স্থান",
     contactLabel: "যোগাযোগ:",
     mapDirCta: "ম্যাপে পথ দেখুন",
     phoneCta: "ফোন করুন",
@@ -254,7 +292,7 @@ export const config: WeddingConfig = {
   bride: {
     name: "প্রিয়াঙ্কা সন্ন্যাসী",
     father: "স্বর্গীয় রতন সন্ন্যাসী",
-    mother: "শ্রীমতী ওমুক সন্ন্যাসী",
+    mother: "শ্রীমতী লক্ষী সন্ন্যাসী",
     address: "গঙ্গারামপুর, দক্ষিণ দিনাজপুর",
     portrait: "/assets/bride.webp",
     portraitAlt: "কনের সাজে প্রিয়াঙ্কা",
@@ -262,8 +300,8 @@ export const config: WeddingConfig = {
 
   letter: {
     paragraphs: [
-      "দুটি পরিবারের ভালোবাসা আর আশীর্বাদকে সঙ্গে নিয়ে শুরু হতে চলেছে এক নতুন পথচলা।",
-      "এই শুভ দিনে আপনাদের উপস্থিতি, আশীর্বাদ ও ভালোবাসা আমাদের আনন্দকে পূর্ণতা দেবে।",
+      "নূতন পথের যাত্রী দুটি পৌঁছেছে বাহির প্রাঙ্গণে,",
+      "যোগ করে দাও, এক করে দাও, হৃদয়ে সূতোর বন্ধনে।",
     ],
     photoSelfie: "/assets/couple-selfie.webp",
     photoSelfieAlt: "অর্ণব ও মেঘলা, হাসিমুখে",
@@ -271,21 +309,25 @@ export const config: WeddingConfig = {
     photoSindoorAlt: "সিঁদুরদানের মুহূর্ত",
   },
 
+  // Groom-side invite — only the two ceremonies the groom's family hosts:
+  // the main wedding (বিয়ে ও শুভদৃষ্টি) and the reception (বৌভাত) the
+  // day after. To add/remove more, just push/splice entries here.
   schedule: [
-    { n: "১", title: "আইবুড়োভাত",      date: "২৭ জানুয়ারি", time: "বিকেল ৫টা",   image: "/assets/ev-bhaat.webp" },
-    { n: "২", title: "মেহেন্দি",          date: "২৮ জানুয়ারি", time: "দুপুর ৩টা",   image: "/assets/ev-mehendi.webp" },
-    { n: "৩", title: "সঙ্গীত",             date: "২৮ জানুয়ারি", time: "সন্ধ্যা ৭টা",  image: "/assets/ev-sangeet.webp", decoration: "notes" },
-    { n: "৪", title: "বিয়ে ও শুভদৃষ্টি", date: "২৯ জানুয়ারি", time: "সন্ধ্যা ৭:৩০", image: "/assets/ev-biye.webp",  main: true },
-    { n: "৫", title: "বাসর",               date: "২৯ জানুয়ারি", time: "রাত ১০টা",    image: "/assets/ev-basor.webp", decoration: "twinkle" },
+    { n: "১", title: "বিয়ে ও শুভদৃষ্টি", date: "২৯ জানুয়ারি", bengaliDate: "১৫ মাঘ ১৪৩৩", time: "সন্ধ্যা ৭:৩০", image: "/assets/ev-biye.webp", main: true },
+    { n: "২", title: "প্রীতিভোজ",        date: "১ ফেব্রুয়ারি", bengaliDate: "১৮ মাঘ ১৪৩৩", time: "সন্ধ্যা ৭টা",  image: "/assets/couple-reception.webp" },
   ],
 
   venue: {
-    name: "পাত্রের বাড়ি",
-    address: ["শুকদেবপুর, দক্ষিণ দিনাজপুর", "– ৭৩৩১২৪"],
+    subtitle: "প্রীতিভোজের স্থান",
+    name: "পাত্রের আবাসভবন",
+    address: ["শুকদেবপুর, দক্ষিণ দিনাজপুর"],
     phone: "+919563666974",
     phoneDisplay: "95636 66974",
     mapsDestination: "Sukhdebpur, Dakshin Dinajpur, West Bengal 733124",
   },
+  // biyeVenue removed — groom-side invite shows only the reception venue.
+  // To re-enable, restore the biyeVenue object here with subtitle/name/
+  // address/mapsDestination fields.
 
   closing: {
     archPhoto: "/assets/couple-full.webp",
@@ -294,19 +336,31 @@ export const config: WeddingConfig = {
   },
 
   music:  { enabled: true, src: "/assets/music.m4a", volume: 0.55 },
-  rsvp:   { enabled: true, submitUrl: "#PLEASE-SET-YOUR-GOOGLE-FORM-OR-FORMSPREE-URL" },
+  rsvp:   { enabled: false, submitUrl: "#PLEASE-SET-YOUR-GOOGLE-FORM-OR-FORMSPREE-URL" },
   share: {
     enabled: false,
     message: "সাধন ও প্রিয়াঙ্কার বিয়ের নিমন্ত্রণ — ২৯ জানুয়ারি ২০২৭, শুকদেবপুর, দক্ষিণ দিনাজপুর।",
   },
   calendar: {
-    enabled: true,
+    enabled: false,
     title: "সাধন ও প্রিয়াঙ্কার বিয়ে",
     description: "শুভ লগ্ন · সন্ধ্যা ৭:৩০ · পাত্রের বাড়ি, শুকদেবপুর",
   },
   postWedding: {
     enabled: true,
     message: "আপনাদের উপস্থিতিই আমাদের এই দিনটিকে পূর্ণ করেছে। ❤️",
+  },
+  reception: {
+    enabled: true,
+    eyebrow: "বিবাহোত্তর প্রীতিভোজে",
+    title: "আনন্দ আয়োজন",
+    body: "আগামী ১ ফেব্রুয়ারি ২০২৭ (১৮ মাঘ ১৪৩৩ বঙ্গাব্দ) তারিখে আমার জ্যেষ্ঠ পুত্র সাধন-এর বিবাহোত্তর প্রীতিভোজে আপনার সবান্ধব উপস্থিতি একান্তভাবে কামনা করি।",
+    signedBy: "ইতি, শ্রী বাবলু সরকার",
+    date: "১ ফেব্রুয়ারি ২০২৭ · সন্ধ্যা ৭টা",
+    bengaliDate: "১৮ মাঘ ১৪৩৩ বঙ্গাব্দ",
+    venueName: "পাত্রের আবাসভবন",
+    venueAddress: ["শুকদেবপুর, দক্ষিণ দিনাজপুর", "– ৭৩৩১২৪"],
+    image: "/assets/couple-full.webp",
   },
   theme:  {},   // override any colour here, e.g. { sindoor: "#a50e18" }
 

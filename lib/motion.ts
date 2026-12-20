@@ -567,32 +567,28 @@ export function startMotion(opts: MotionOptions): () => void {
       .to($(".shutter.r", win)!, { rotationY: 112, duration: 1.1, ease: "power2.inOut" }, 0)
       .fromTo($("img", win)!, { scale: 1.18 }, { scale: 1, duration: 1.1, ease: "power2.out" }, 0);
   });
-  gsap.fromTo(
-    ".knot path",
-    { strokeDashoffset: 1 },
-    {
-      strokeDashoffset: 0,
-      ease: "none",
-      scrollTrigger: { trigger: ".knot", start: "top 88%", end: "bottom 45%", scrub: 1 },
-    }
-  );
+  // Knot used to be an SVG with two draw-on-scroll strokes; now it's a
+  // transparent PNG so we just scale+fade it in once when it enters view.
+  gsap.from(".knot img", {
+    opacity: 0,
+    scale: 0.5,
+    rotation: -20,
+    duration: 1 * T,
+    ease: "back.out(1.7)",
+    scrollTrigger: { trigger: ".knot", start: "top 80%", toggleActions: "play none none none" },
+  });
   gsap.from(".knot-label", {
     opacity: 0,
     scale: 0.6,
     duration: 0.8,
     ease: "back.out(2)",
-    scrollTrigger: { trigger: ".knot", start: "top 60%" },
+    scrollTrigger: { trigger: ".knot", start: "top 60%", toggleActions: "play none none none" },
   });
 
-  // -- date: alpona + scratch ----------------------------------------
-  const alpona = $(".alpona-bg") as HTMLCanvasElement | null;
-  const paintAlpona = () => alpona && drawAlpona(alpona, "rgba(255,250,236,.75)");
-  paintAlpona();
-  if (alpona) {
-    const ro = new ResizeObserver(paintAlpona);
-    ro.observe(alpona);
-    cleanups.push(() => ro.disconnect());
-  }
+  // -- date: scratch ----------------------------------------
+  // (Alpona was previously a canvas painted procedurally by drawAlpona();
+  // it's now a static /assets/alpona.webp image that just spins via CSS,
+  // no JS painting needed.)
 
   gsap.from(".scratch-wrap", {
     scale: 0.6,
@@ -1026,54 +1022,79 @@ export function startMotion(opts: MotionOptions): () => void {
     });
   }
 
-  // -- closing --------------------------------------------------------
+  // -- reception (আনন্দ আয়োজন) --------------------------------------
+  // Arch portrait zoom-and-reveal
   gsap.fromTo(
-    ".arch img",
-    { scale: 1.35 },
+    ".reception-img img",
+    { scale: 1.3 },
     {
       scale: 1,
       ease: "none",
-      scrollTrigger: { trigger: ".arch", start: "top bottom", end: "bottom 40%", scrub: true },
+      scrollTrigger: {
+        trigger: ".reception-img",
+        start: "top bottom",
+        end: "bottom 40%",
+        scrub: true,
+      },
     }
   );
-  gsap.from(".arch", {
+  gsap.from(".reception-img", {
     clipPath: "inset(100% 0 0 0 round 999px 999px 10px 10px)",
-    duration: 1.4 * T,
+    duration: 1.3 * T,
     ease: "power3.inOut",
-    scrollTrigger: { trigger: ".arch", start: "top 80%" },
+    scrollTrigger: { trigger: ".reception-img", start: "top 80%", toggleActions: "play none none none" },
   });
-  gsap.from(".close-prop.l", {
+  // Kalash + kula props slide in from their respective sides
+  gsap.from(".reception-prop.l", {
     xPercent: -80,
     opacity: 0,
     rotation: -15 * K,
     duration: 1.1 * T,
     ease: "back.out(1.4)",
-    scrollTrigger: { trigger: ".arch", start: "top 55%" },
+    scrollTrigger: { trigger: ".reception-img", start: "top 60%", toggleActions: "play none none none" },
   });
-  gsap.from(".close-prop.r", {
+  gsap.from(".reception-prop.r", {
     xPercent: 80,
     opacity: 0,
     rotation: 15 * K,
     duration: 1.1 * T,
     ease: "back.out(1.4)",
-    scrollTrigger: { trigger: ".arch", start: "top 55%" },
+    scrollTrigger: { trigger: ".reception-img", start: "top 60%", toggleActions: "play none none none" },
   });
-  $$(".closing .split").forEach((q) => {
-    gsap.from(splitWords(q), {
-      opacity: 0.1,
-      y: 22 * K,
-      rotation: 4 * K,
-      stagger: 0.06,
+  // Formal body text — word-by-word scrub reveal (like the letter paragraphs)
+  const receptionBody = $(".reception-body");
+  if (receptionBody) {
+    gsap.from(splitWords(receptionBody), {
+      opacity: 0.15,
+      y: 14 * K,
+      filter: "blur(2px)",
+      stagger: 0.04,
       ease: "none",
-      scrollTrigger: { trigger: q, start: "top 95%", end: "bottom 82%", scrub: 1 },
+      scrollTrigger: {
+        trigger: receptionBody,
+        start: "top 85%",
+        end: "bottom 65%",
+        scrub: 1,
+      },
     });
-  });
-  gsap.from(".sign", {
+  }
+  // Signed-by line fades in with a soft scale after body is read
+  gsap.from(".reception-signed", {
     opacity: 0,
-    y: 30 * K,
+    y: 20 * K,
+    scale: 0.92,
     duration: 1 * T,
     ease: "power3.out",
-    scrollTrigger: { trigger: ".sign", start: "top 92%" },
+    scrollTrigger: { trigger: ".reception-signed", start: "top 90%", toggleActions: "play none none none" },
+  });
+  // Date + venue meta blocks stagger up together
+  gsap.from(".reception-meta > *", {
+    opacity: 0,
+    y: 24 * K,
+    stagger: 0.14,
+    duration: 0.9 * T,
+    ease: "power3.out",
+    scrollTrigger: { trigger: ".reception-meta", start: "top 88%", toggleActions: "play none none none" },
   });
 
   // -- pointer trail --------------------------------------------------

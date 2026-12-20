@@ -129,9 +129,10 @@ export default function Page() {
           <span className="env-back" />
           <span className="env-letter">
             <span className="env-letter-in">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={config.titleArtwork} alt="" />
-              <span className="g">{config.coupleNamesScript}</span>
+              {config.titleArtwork && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={config.titleArtwork} alt="" />
+              )}
             </span>
           </span>
           <span className="env-front" />
@@ -178,11 +179,18 @@ export default function Page() {
             <svg className="corner br"><use href="#kalka" /></svg>
           </div>
           <div className="hero-inner">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="mantra-icon" src="/assets/mantra-top.webp" alt="" aria-hidden />
             <p className="mantra">{config.mantra}</p>
-            <h1 className="title-wrap">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={config.titleArtwork} alt="আমাদের বিয়ের চিঠি" width={1327} height={827} />
-            </h1>
+            {config.sanskritCouplet && (
+              <p className="hero-couplet">{config.sanskritCouplet}</p>
+            )}
+            {config.titleArtwork && (
+              <h1 className="title-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={config.titleArtwork} alt="" width={1327} height={827} />
+              </h1>
+            )}
             <p className="hero-names g">
               <span>{config.coupleNames.groom}</span>
               <i>ও</i>
@@ -204,6 +212,9 @@ export default function Page() {
           <div className="wrap">
             <p className="eyebrow">{config.labels.familiesEyebrow}</p>
             <h2 className="sec-title">{config.labels.familiesTitle}</h2>
+            {config.labels.familiesIntro && (
+              <p className="families-intro">{config.labels.familiesIntro}</p>
+            )}
             <div className="fam-grid">
               <article className="fam-card groom">
                 <div className="portrait">
@@ -221,10 +232,8 @@ export default function Page() {
                 </dl>
               </article>
               <div className="knot" aria-hidden>
-                <svg viewBox="0 0 160 120">
-                  <path className="t-red" pathLength={1} d="M0 64 C30 64 52 40 76 44 C100 48 104 78 82 82 C60 86 56 58 80 54 C104 50 128 62 160 60" />
-                  <path className="t-gold" pathLength={1} d="M160 56 C130 56 106 72 82 66 C58 64 62 36 84 40 C106 44 102 72 78 76 C54 80 32 56 0 56" />
-                </svg>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/assets/gatchhora.webp" alt="" />
                 <span className="knot-label">{config.labels.knotLabel}</span>
               </div>
               <article className="fam-card bride">
@@ -248,7 +257,10 @@ export default function Page() {
 
         {/* 4 · Date scratch card */}
         <section className="date scallop" id="date">
-          <canvas className="alpona-bg" aria-hidden />
+          {/* Previously a canvas painted procedurally; now a static image
+              that keeps the CSS .alpona-bg spin animation. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="alpona-bg" src="/assets/alpona.webp" alt="" aria-hidden />
           <div className="wrap date-inner">
             <p className="eyebrow">{config.labels.dateEyebrow}</p>
             <h2 className="sec-title">{config.labels.dateTitle}</h2>
@@ -261,6 +273,11 @@ export default function Page() {
                 <div className="scratch-under" id="dateText">
                   <span className="d-day g">{config.dateDisplay.day}</span>
                   <span className="d-month">{config.dateDisplay.monthYear}</span>
+                  {config.dateDisplay.bengaliDate && (
+                    <span className="d-bengali">
+                      {config.dateDisplay.bengaliDate.replace(/ বঙ্গাব্দ$/, "")}
+                    </span>
+                  )}
                   <span className="d-week g">{config.dateDisplay.weekday}</span>
                   <span className="d-lagna">{config.dateDisplay.auspicious}</span>
                 </div>
@@ -294,36 +311,6 @@ export default function Page() {
           <img className="date-prop r" src="/assets/topor-set.webp" alt="" />
         </section>
 
-        {/* 5 · Letter */}
-        <section className="letter paper scallop" id="letter">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="wc deco-l" src="/assets/kalash-jasmine.webp" alt="" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="wc deco-r" src="/assets/banana-jasmine.webp" alt="" />
-          <div className="wrap letter-grid">
-            <div className="photo-fan">
-              <figure className="polaroid p1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={config.letter.photoSelfie} alt={config.letter.photoSelfieAlt} />
-                <figcaption>{config.labels.polaroid1}</figcaption>
-              </figure>
-              <figure className="polaroid p2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={config.letter.photoSindoor} alt={config.letter.photoSindoorAlt} />
-                <figcaption>{config.labels.polaroid2}</figcaption>
-              </figure>
-            </div>
-            <div className="letter-text">
-              <p className="eyebrow">{config.labels.letterEyebrow}</p>
-              <h2 className="sec-title">{config.labels.letterTitle}</h2>
-              {config.letter.paragraphs.map((p, i) => (
-                <p className="body split" key={i}>{p}</p>
-              ))}
-              <p className="invite-ribbon g">{config.labels.letterRibbon}</p>
-            </div>
-          </div>
-        </section>
-
         {/* 6 · Schedule */}
         <section className="schedule maroon scallop" id="schedule">
           <div className="sched-pin">
@@ -350,6 +337,7 @@ export default function Page() {
                     <h3 className="g">{ev.title}</h3>
                     <p className="ev-when">
                       <b>{ev.date}</b>
+                      {ev.bengaliDate && <small className="ev-bengali">{ev.bengaliDate}</small>}
                       <span>{ev.time}</span>
                     </p>
                   </article>
@@ -359,14 +347,122 @@ export default function Page() {
           </div>
         </section>
 
-        {/* 7 · Venue */}
+        {/* 5 · Letter */}
+        <section className="letter paper scallop" id="letter">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="wc deco-l" src="/assets/kalash-jasmine.webp" alt="" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="wc deco-r" src="/assets/banana-jasmine.webp" alt="" />
+          <div className="wrap letter-grid">
+            <div className="photo-fan">
+              <figure className="polaroid p1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={config.letter.photoSelfie} alt={config.letter.photoSelfieAlt} />
+                <figcaption>{config.labels.polaroid1}</figcaption>
+              </figure>
+              <figure className="polaroid p2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={config.letter.photoSindoor} alt={config.letter.photoSindoorAlt} />
+                <figcaption>{config.labels.polaroid2}</figcaption>
+              </figure>
+            </div>
+            <div className="letter-text">
+              {config.labels.letterEyebrow && (
+                <p className="eyebrow">{config.labels.letterEyebrow}</p>
+              )}
+              {config.labels.letterTitle && (
+                <h2 className="sec-title">{config.labels.letterTitle}</h2>
+              )}
+              {config.letter.paragraphs.map((p, i) => (
+                <p className="body split" key={i}>{p}</p>
+              ))}
+              <p className="invite-ribbon g">{config.labels.letterRibbon}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 7b · Reception callout (বিবাহোত্তর প্রীতিভোজে) */}
+        {config.reception.enabled && (
+          <section className="reception maroon scallop" id="reception">
+            <div className="wrap reception-inner">
+              <p className="eyebrow">{config.reception.eyebrow}</p>
+              <h2 className="sec-title">{config.reception.title}</h2>
+
+              {config.reception.image && (
+                <div className="reception-arch-wrap">
+                  <div className="reception-img">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={config.reception.image} alt="" />
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="reception-prop l" src="/assets/kalash.webp" alt="" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="reception-prop r" src="/assets/kula.webp" alt="" />
+                </div>
+              )}
+
+              <p className="reception-body">{config.reception.body}</p>
+
+              {config.reception.signedBy && (
+                <p className="reception-signed g">{config.reception.signedBy}</p>
+              )}
+
+              <div className="reception-meta">
+                <p className="reception-when">
+                  <b>{config.reception.date}</b>
+                  {config.reception.bengaliDate && (
+                    <small>{config.reception.bengaliDate}</small>
+                  )}
+                </p>
+                <p className="reception-where">
+                  <b>{config.reception.venueName}</b>
+                  <span>
+                    {config.reception.venueAddress.map((line, i) => (
+                      <span key={i}>
+                        {line}
+                        {i < config.reception.venueAddress.length - 1 && <br />}
+                      </span>
+                    ))}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 7 · Venues — two cards side-by-side (biye + reception) */}
         <section className="venue paper scallop" id="venue">
           <div className="wrap">
             <h2 className="sec-title">{config.labels.venueTitle}</h2>
-            <div className="venue-grid">
+            <div className="venue-grid venue-grid-dual">
+              {config.biyeVenue && (
+                <div className="venue-info">
+                  <p className="venue-sub">{config.biyeVenue.subtitle}</p>
+                  <h3 className="venue-name">{config.biyeVenue.name}</h3>
+                  <p className="venue-addr">
+                    {config.biyeVenue.address.map((line, i) => (
+                      <span key={i}>
+                        {line}
+                        {i < config.biyeVenue!.address.length - 1 && <br />}
+                      </span>
+                    ))}
+                  </p>
+                  <div className="venue-actions">
+                    <a
+                      className="btn solid"
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(config.biyeVenue.mapsDestination)}`}
+                      target="_blank" rel="noopener"
+                    >
+                      {config.labels.mapDirCta}
+                    </a>
+                  </div>
+                </div>
+              )}
+              {/* Reception venue — groom's house */}
               <div className="venue-info">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="venue-prop" src="/assets/ev-sindoor.webp" alt="" />
+                {config.venue.subtitle && (
+                  <p className="venue-sub">{config.venue.subtitle}</p>
+                )}
                 <h3 className="venue-name">{config.venue.name}</h3>
                 <p className="venue-addr">
                   {config.venue.address.map((line, i) => (
@@ -387,22 +483,82 @@ export default function Page() {
                   <a className="btn" href={`tel:${config.venue.phone}`}>
                     {config.labels.phoneCta}
                   </a>
-                  {config.calendar.enabled && (
-                    <a
-                      className="btn"
-                      href={icsDataUrl()}
-                      download={`${config.coupleNames.groom}-${config.coupleNames.bride}-wedding.ics`}
-                    >
-                      ক্যালেন্ডারে যোগ করুন
-                    </a>
-                  )}
-                  {config.rsvp.enabled && config.rsvp.submitUrl && (
-                    <a className="btn" href={config.rsvp.submitUrl} target="_blank" rel="noopener">
-                      RSVP
-                    </a>
-                  )}
                 </div>
               </div>
+
+              {/* Flip map as a THIRD grid item, spanning both columns at
+                  the bottom row. Hover (desktop) flips to the back face. */}
+              <div className="map-flip map-flip-span">
+                <div className="map-flip-inner">
+                  <a
+                    className="map-flip-face map-flip-front"
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={`গুগল ম্যাপে ${config.venue.name}ের পথ নির্দেশ খুলুন`}
+                  >
+                    <svg viewBox="0 0 400 260" aria-hidden>
+                      <rect width={400} height={260} fill="#f3e4c4" />
+                      <g fill="#ead5a8">
+                        <rect x={214} y={16} width={70} height={40} rx={4} />
+                        <rect x={310} y={132} width={76} height={52} rx={4} />
+                        <rect x={214} y={208} width={72} height={40} rx={4} />
+                        <rect x={112} y={132} width={76} height={52} rx={4} />
+                        <rect x={314} y={208} width={70} height={40} rx={4} />
+                      </g>
+                      <path d="M362 -5 C 392 60, 368 130, 388 200 C 402 240, 372 275, 400 290 L 400 -5 Z" fill="#a8cbd0" />
+                      <text x={390} y={160} fontSize={11} fill="#4e7c84" transform="rotate(-90 390 160)" fontFamily="Tiro Bangla, serif">{config.labels.mapRiver}</text>
+                      <ellipse cx={290} cy={108} rx={34} ry={15} fill="#a8cbd0" />
+                      <text x={290} y={111} textAnchor="middle" fontSize={10} fill="#4e7c84" fontFamily="Hind Siliguri, sans-serif">পুকুর</text>
+                      <text x={168} y={242} textAnchor="middle" fontSize={10} fill="#6b3a2e" fontFamily="Hind Siliguri, sans-serif" fontWeight={600}>কালিতলা</text>
+                      <text x={330} y={201} textAnchor="middle" fontSize={10} fill="#6b3a2e" fontFamily="Hind Siliguri, sans-serif" fontWeight={600}>গঙ্গারামপুর</text>
+                      <g fill="none" strokeLinecap="round">
+                        <g stroke="#e0c690" strokeWidth={12}>
+                          <path d="M200 0 V260" />
+                          <path d="M110 260 C 180 196, 270 186, 400 176" />
+                        </g>
+                        <g stroke="#fffaf0" strokeWidth={9}>
+                          <path d="M200 0 V260" />
+                          <path d="M110 260 C 180 196, 270 186, 400 176" />
+                        </g>
+                      </g>
+                      <path className="route" pathLength={1} d="M128 248 C 160 220, 186 208, 200 196 L 200 120 L 158 120 L 158 104" fill="none" stroke="#c1121f" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx={128} cy={248} r={6} fill="#fffaf0" stroke="#c1121f" strokeWidth={3} />
+                      <g className="pin" transform="translate(158 104)">
+                        <circle className="pulse" r={8} fill="#c1121f" opacity={0.35} />
+                        <path d="M0 0 C -15 -18, -15 -40, 0 -40 C 15 -40, 15 -18, 0 0 Z" fill="#c1121f" stroke="#fffaf0" strokeWidth={2} />
+                        <circle cy={-27} r={5.5} fill="#fffaf0" />
+                      </g>
+                      <g transform="translate(178 66)">
+                        <rect width={104} height={26} rx={13} fill="#4e0912" />
+                        <text x={52} y={17.5} textAnchor="middle" fontSize={12.5} fill="#f3d58f" fontFamily="Hind Siliguri, sans-serif">{config.labels.mapVenueBadge}</text>
+                      </g>
+                      <text x={158} y={56} textAnchor="middle" fontSize={11} fill="#6b3a2e" fontFamily="Hind Siliguri, sans-serif" fontWeight={600}>শুকদেবপুর</text>
+                      <g transform="translate(36 230)" fontFamily="Hind Siliguri, sans-serif">
+                        <circle r={16} fill="#fffaf0" stroke="#d4a04a" />
+                        <path d="M0 -12 L4 0 L0 12 L-4 0 Z" fill="#c1121f" />
+                        <text y={-19} textAnchor="middle" fontSize={10} fill="#6b3a2e">উ</text>
+                      </g>
+                    </svg>
+                  </a>
+                  <a
+                    className="map-flip-face map-flip-back"
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noopener"
+                    aria-hidden="true"
+                  >
+                    <span className="map-flip-pin">📍</span>
+                    <span className="map-flip-cta g">গুগল ম্যাপে খুলুন</span>
+                    <span className="map-flip-sub">{config.venue.name} · শুকদেবপুর</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Hand-drawn decorative map hidden while we show two venue
+                  cards side-by-side (one pin doesn't fit two locations).
+                  To re-enable: change the `false &&` below to just `true`. */}
+              {false && (
               <a
                 className="map-card"
                 id="mapCard"
@@ -542,35 +698,14 @@ export default function Page() {
                 </svg>
                 <span className="map-badge">{config.labels.mapBadge}</span>
               </a>
+              )}
             </div>
           </div>
         </section>
 
-        {/* 8 · Closing */}
-        <section className="closing scallop" id="closing">
-          <canvas className="petals" data-count={config.motion.petalsClosing} aria-hidden />
-          <div className="wrap closing-inner">
-            <div className="arch-wrap">
-              <div className="arch">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={config.closing.archPhoto} alt={config.closing.archPhotoAlt} data-lightbox="couple" />
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="close-prop l" src="/assets/kalash.webp" alt="" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="close-prop r" src="/assets/kula.webp" alt="" />
-            </div>
-            <p className="eyebrow">{config.labels.closingEyebrow}</p>
-            <blockquote className="quote g split">{config.closing.quote}</blockquote>
-            <p className="sign">
-              {config.labels.closingSign}
-              <span className="g">
-                {config.labels.closingFamily} <span className="heart">❤️</span>
-              </span>
-            </p>
-          </div>
-          <footer>{config.labels.footerLine}</footer>
-        </section>
+        {/* 8 · Closing removed — reception section is now the final block.
+            If you want the arch portrait + quote + footer back, restore
+            from git history (commit 507c433 and earlier). */}
       </main>
     </div>
   );
