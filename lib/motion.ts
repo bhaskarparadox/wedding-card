@@ -768,10 +768,11 @@ export function startMotion(opts: MotionOptions): () => void {
     x.fillStyle = "#fff3d6";
     x.textAlign = "center";
     x.textBaseline = "middle";
-    x.font = `${Math.round(W * 0.085)}px 'Great Vibes', 'Segoe Script', cursive`;
-    x.fillText("Scratch", cx, cy - W * 0.035);
-    x.font = `${Math.round(W * 0.074)}px 'Great Vibes', 'Segoe Script', cursive`;
-    x.fillText("the paan", cx, cy + W * 0.05);
+    // Simple clean sans-serif — clearer than the cursive Great Vibes
+    x.font = `600 ${Math.round(W * 0.08)}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    x.fillText("Scratch", cx, cy - W * 0.04);
+    x.font = `500 ${Math.round(W * 0.062)}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    x.fillText("the paan", cx, cy + W * 0.045);
     const sh = x.createLinearGradient(0, 0, W, H);
     sh.addColorStop(0.25, "rgba(255,255,255,0)");
     sh.addColorStop(0.42, "rgba(255,255,255,.14)");
@@ -779,10 +780,9 @@ export function startMotion(opts: MotionOptions): () => void {
     x.fillStyle = sh;
     x.fillRect(0, 0, W, H);
   }
-  (document.fonts
-    ? (document as any).fonts.load('40px "Great Vibes"').catch(() => {})
-    : Promise.resolve()
-  ).then(paintCover);
+  // No font preload needed — scratch card now uses system sans-serif
+  // which is available immediately.
+  paintCover();
   if (scratchEl) {
     const ro2 = new ResizeObserver(() => {
       if (!scratched && !revealed) paintCover();
@@ -1010,21 +1010,45 @@ export function startMotion(opts: MotionOptions): () => void {
     scrollTrigger: { trigger: ".letter", start: "top bottom", end: "bottom top", scrub: true },
   });
 
-  // -- schedule (native horizontal scroll) ----------------------------
-  // Was a pin + vertical-scrub that panned the track. Replaced with
-  // native overflow-x: auto + scroll-snap so the guest swipes/scrolls
-  // horizontally inside the section. The reveals below fire once when
-  // the section enters the vertical viewport.
-  gsap.set(".ev-card", { opacity: 0, y: 40 * K, scale: 0.9 });
-  gsap.to(".ev-card", {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    stagger: 0.1,
-    duration: 0.8 * T,
-    ease: "power3.out",
-    scrollTrigger: { trigger: "#schedule", start: "top 75%", toggleActions: "play none none none" },
+  // -- schedule -------------------------------------------------------
+  // Per-card reveal: alternate x direction (left ↔ right) with a slight
+  // banking rotation, so the two cards feel like they arrive from
+  // different sides. Followed by icon scale-bounce for a "land" moment.
+  $$(".ev-card").forEach((card, i) => {
+    const fromLeft = i % 2 === 0;
+    gsap.set(card, {
+      opacity: 0,
+      x: (fromLeft ? -48 : 48) * K,
+      y: 20 * K,
+      rotation: (fromLeft ? -3 : 3) * K,
+      scale: 0.94,
+    });
+    gsap.to(card, {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scale: 1,
+      duration: 1 * T,
+      ease: "power3.out",
+      delay: i * 0.18,
+      scrollTrigger: { trigger: card, start: "top 85%", toggleActions: "play none none none" },
+    });
+    // Icon pop-in — scales + rotates with back ease once card enters
+    const icon = card.querySelector(".ev-icon > img") as HTMLElement | null;
+    if (icon) {
+      gsap.from(icon, {
+        scale: 0.4,
+        rotation: -18 * K,
+        opacity: 0,
+        duration: 1.1 * T,
+        ease: "back.out(2)",
+        delay: i * 0.18 + 0.2,
+        scrollTrigger: { trigger: card, start: "top 80%", toggleActions: "play none none none" },
+      });
+    }
   });
+  // Horizontal thread on desktop — vertical pattern CSS-handles mobile
   gsap.to(".thread i", {
     scaleX: 1,
     duration: 1.5 * T,

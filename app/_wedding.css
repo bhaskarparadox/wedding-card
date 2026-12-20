@@ -371,13 +371,14 @@ section { position: relative; }
 .fam-card dt { color: var(--ink-soft); }
 .fam-card dt::after { content: ":"; }
 .fam-card dd { margin: 0; }
-/* Flex-column-reverse: label on TOP of image, both centred. Uses
-   column-reverse so we don't have to re-order the JSX source. */
+/* Image on top, label pinned FLUSH against the image's visible bottom
+   edge with a negative margin pulling it up into the image's transparent
+   padding. No gap. */
 .knot {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   width: 150px;
 }
 .knot img {
@@ -385,14 +386,16 @@ section { position: relative; }
   filter: drop-shadow(0 10px 14px rgba(0,0,0,.35));
 }
 .knot-label {
+  margin-top: 4px;
   font-family: var(--display);
   font-size: 20px;
   color: var(--gold-lt);
   white-space: nowrap;
+  line-height: 1;
 }
 @media (max-width: 839px) {
   .knot { width: 120px; margin: 4px 0 20px; }
-  .knot-label { font-size: 18px; }
+  .knot-label { font-size: 18px; margin-top: 6px; }
 }
 
 /* ---------- Date scratch ---------- */
@@ -475,7 +478,7 @@ section { position: relative; }
 .polaroid img { width: 100%; aspect-ratio: .88; object-fit: cover; }
 .polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-family: var(--atma); font-weight: 700; font-size: 17px; color: var(--sindoor); }
 .letter-text { max-width: 52ch; margin: 0 auto; text-align: center; }
-.letter-text .body { margin: 16px 0 0; font-family: var(--noto); font-size: clamp(16px, 2.1vw, 19px); line-height: 1.95; }
+.letter-text .body { margin: 14px 0 0; font-family: var(--noto); font-size: clamp(13px, 1.7vw, 17px); line-height: 1.85; }
 .w { display: inline-block; }
 .w > span { display: inline-block; }
 .invite-ribbon { display: inline-block; margin: 26px 0 0; padding: 5px 36px; font-size: clamp(22px, 4.6vw, 28px); color: var(--ivory); background: var(--sindoor); clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%); }
@@ -515,6 +518,67 @@ section { position: relative; }
 /* Mobile: tighter schedule heading padding so cards start closer to top */
 @media (max-width: 640px) {
   .sched-pin { padding: 56px 0 36px; gap: 18px; }
+  .sched-viewport {
+    overflow-x: visible;
+    overflow-y: visible;
+    scroll-snap-type: none;
+    padding: 0 16px;
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
+  .sched-viewport::-webkit-scrollbar { display: none; }
+  .track {
+    position: relative;
+    flex-direction: column;
+    gap: 28px;
+    padding: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  .ev-card {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    min-height: 320px;
+    padding: 48px 20px 28px;
+    position: relative;
+    z-index: 1;
+  }
+  /* Vertical dashed thread connecting the two cards — mirrors the
+     horizontal thread on desktop. ::before sits BEHIND the cards
+     (z-index 0) but the dashed strip peeks through the gap. */
+  .thread { display: none; }
+  .track::before {
+    content: "";
+    position: absolute;
+    left: 50%; top: 10%; bottom: 10%;
+    width: 3px;
+    background: repeating-linear-gradient(to bottom, rgba(243,213,143,.55) 0 8px, transparent 8px 16px);
+    transform: translateX(-50%);
+    z-index: 0; pointer-events: none;
+  }
+}
+
+/* Pulsing gold halo on the main (বিয়ে ও শুভদৃষ্টি) card — draws the
+   eye to the primary event. CSS-only, touches box-shadow + filter so
+   it doesn't fight GSAP's transform on the card. */
+.ev-card.main {
+  animation: ev-main-pulse 3.2s ease-in-out infinite;
+}
+@keyframes ev-main-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 5px var(--maroon),
+      0 0 0 7px var(--gold),
+      0 30px 40px -18px rgba(0,0,0,.6);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px var(--maroon),
+      0 0 0 7px var(--gold-lt),
+      0 30px 40px -18px rgba(0,0,0,.6),
+      0 0 32px 10px rgba(243,213,143,.35);
+  }
 }
 .ev-card {
   position: relative; flex: none; width: clamp(200px, 56vw, 262px); height: clamp(300px, 48svh, 390px);

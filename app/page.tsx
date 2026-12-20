@@ -352,7 +352,6 @@ export default function Page() {
                 <div className="thread"><i /></div>
                 {config.schedule.map((ev) => (
                   <article key={ev.n} className={"ev-card" + (ev.main ? " main" : "")}>
-                    <span className="ev-num g">{ev.n}</span>
                     <div className="ev-icon">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={ev.image} alt={ev.title} />
